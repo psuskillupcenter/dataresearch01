@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Research Dashboard | PSU Phuket</title>
+
+  <!-- หากใช้งานใน Intranet ที่ไม่มีอินเทอร์เน็ต สามารถลบบรรทัด @import นี้ได้ -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+
+    :root{
+      --navy:#082b5c;
+      --navy-2:#0c3d78;
+      --blue:#1769aa;
+      --sky:#28a9e2;
+      --sky-2:#67c7ee;
+      --ice:#eef8fd;
+      --ice-2:#f7fbfe;
+      --ink:#17324d;
+      --muted:#66788a;
+      --line:#d6e8f3;
+      --white:#ffffff;
+      --green:#1b8f78;
+      --orange:#f0a244;
+      --shadow:0 12px 34px rgba(8,43,92,.10);
+      --radius:22px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      background:
+        radial-gradient(circle at top right, rgba(40,169,226,.13), transparent 30%),
+        linear-gradient(180deg,#f7fbfe 0%,#eef7fc 100%);
+      color:var(--ink);
+      font-family:"Sarabun","TH Sarabun New","Noto Sans Thai",Tahoma,sans-serif;
+      line-height:1.7;
+    }
+
+    .page{
+      width:min(1240px,94vw);
+      margin:28px auto 52px;
+    }
+
+    .hero{
+      position:relative;
+      overflow:hidden;
+      border-radius:30px;
+      padding:34px 38px 30px;
+      color:white;
+      background:
+        linear-gradient(120deg,rgba(8,43,92,.98),rgba(12,61,120,.97) 58%,rgba(40,169,226,.90));
+      box-shadow:var(--shadow);
+    }
+    .hero::after{
+      content:"";
+      position:absolute;
+      width:360px;height:360px;
+      border-radius:50%;
+      right:-110px;top:-150px;
+      border:44px solid rgba(255,255,255,.09);
+    }
+    .hero-top{
+      display:flex;
+      align-items:center;
+      gap:18px;
+      position:relative;
+      z-index:2;
+    }
+    .logo-wrap{
+      width:90px;height:90px;
+      border-radius:22px;
+      background:rgba(255,255,255,.97);
+      display:grid;
+      place-items:center;
+      flex:none;
+      box-shadow:0 8px 24px rgba(0,0,0,.16);
+      overflow:hidden;
+    }
+    .logo-wrap img{
+      width:76px;height:76px;
+      object-fit:contain;
+    }
+    #psuFallback{
+      display:none;
+      width:68px;height:68px;
+      border-radius:50%;
+      background:var(--navy);
+      color:#fff;
+      place-items:center;
+      font-weight:700;
+      font-size:25px;
+      border:5px solid #d9ad55;
+    }
+    .eyebrow{
+      font-size:14px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      opacity:.82;
+      font-weight:600;
+    }
+    h1{
+      font-size:clamp(27px,3.4vw,45px);
+      line-height:1.22;
+      margin:6px 0 10px;
+    }
+    .subtitle{
+      margin:0;
+      max-width:1000px;
+      color:rgba(255,255,255,.88);
+      font-size:17px;
+    }
+    .meta{
+      margin-top:22px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:9px;
+      position:relative;
+      z-index:2;
+    }
+    .chip{
+      background:rgba(255,255,255,.13);
+      border:1px solid rgba(255,255,255,.18);
+      padding:7px 12px;
+      border-radius:999px;
+      font-size:13px;
+      backdrop-filter:blur(4px);
+    }
+
+    .section-title{
+      margin:34px 0 14px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-size:24px;
+      font-weight:700;
+      color:var(--navy);
+    }
+    .section-title::before{
+      content:"";
+      width:8px;height:30px;
+      border-radius:999px;
+      background:linear-gradient(var(--sky),var(--navy));
+    }
+
+    .kpis{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:14px;
+    }
+    .card{
+      background:rgba(255,255,255,.96);
+      border:1px solid rgba(214,232,243,.95);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+    .kpi{
+      padding:20px 20px 18px;
+      min-height:150px;
+    }
+    .kpi-label{
+      color:var(--muted);
+      font-size:14px;
+      font-weight:600;
+    }
+    .kpi-value{
+      color:var(--navy);
+      font-size:38px;
+      line-height:1.1;
+      font-weight:700;
+      margin-top:7px;
+    }
+    .kpi-desc{
+      margin-top:9px;
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .grid-2{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+    }
+    .panel{
+      padding:24px;
+    }
+    .panel h3{
+      color:var(--navy);
+      margin:0 0 8px;
+      font-size:20px;
+    }
+    .panel .hint{
+      color:var(--muted);
+      font-size:13px;
+      margin-bottom:16px;
+    }
+
+    .continuity-wrap{
+      display:grid;
+      grid-template-columns:190px 1fr;
+      align-items:center;
+      gap:24px;
+      min-height:220px;
+    }
+    .donut{
+      width:175px;height:175px;
+      border-radius:50%;
+      background:conic-gradient(var(--sky) 0 83.98%, #dbeaf4 83.98% 100%);
+      position:relative;
+      margin:auto;
+      box-shadow:inset 0 0 0 1px rgba(0,0,0,.03);
+    }
+    .donut::after{
+      content:"83.98%";
+      position:absolute;
+      inset:27px;
+      border-radius:50%;
+      background:#fff;
+      display:grid;
+      place-items:center;
+      color:var(--navy);
+      font-weight:700;
+      font-size:26px;
+      box-shadow:0 5px 22px rgba(8,43,92,.08);
+    }
+    .legend-row{
+      display:flex;
+      align-items:center;
+      gap:9px;
+      margin:8px 0;
+      font-size:14px;
+    }
+    .dot{
+      width:11px;height:11px;border-radius:50%;
+      flex:none;
+    }
+
+    .bars{
+      display:flex;
+      flex-direction:column;
+      gap:13px;
+      margin-top:8px;
+    }
+    .bar-row{
+      display:grid;
+      grid-template-columns:170px 1fr 70px;
+      align-items:center;
+      gap:12px;
+      font-size:13px;
+    }
+    .bar-name{font-weight:600;color:#39536c}
+    .bar-track{
+      height:14px;
+      background:#e7f1f7;
+      border-radius:999px;
+      overflow:hidden;
+    }
+    .bar-fill{
+      height:100%;
+      min-width:3px;
+      border-radius:999px;
+      background:linear-gradient(90deg,var(--navy-2),var(--sky));
+    }
+    .bar-val{text-align:right;font-weight:700;color:var(--navy)}
+
+    .objective-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:15px;
+    }
+    .objective{
+      padding:22px;
+      position:relative;
+      overflow:hidden;
+    }
+    .objective .num{
+      position:absolute;
+      right:18px; top:8px;
+      font-size:70px;
+      color:rgba(23,105,170,.07);
+      font-weight:700;
+      line-height:1;
+    }
+    .objective h3{
+      margin:0 0 10px;
+      color:var(--navy);
+      font-size:18px;
+    }
+    .objective p{
+      margin:0;
+      color:#476176;
+      font-size:14px;
+    }
+    .objective strong{color:var(--navy)}
+    .mini-badge{
+      display:inline-block;
+      margin-top:13px;
+      padding:5px 9px;
+      background:var(--ice);
+      color:var(--blue);
+      border:1px solid #cfe8f5;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:600;
+    }
+
+    .result-highlight{
+      padding:24px;
+      background:linear-gradient(135deg,#0d3d76,#1269a7);
+      color:white;
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+    }
+    .result-highlight h3{margin:0 0 8px;font-size:22px}
+    .result-highlight p{margin:0;color:rgba(255,255,255,.88)}
+    .highlight-grid{
+      margin-top:17px;
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+    }
+    .hi{
+      padding:15px;
+      border-radius:16px;
+      background:rgba(255,255,255,.11);
+      border:1px solid rgba(255,255,255,.15);
+    }
+    .hi .big{
+      font-size:24px;
+      font-weight:700;
+      margin-bottom:3px;
+    }
+    .hi .small{
+      font-size:12px;
+      color:rgba(255,255,255,.78);
+    }
+
+    .table-wrap{
+      overflow-x:auto;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:760px;
+      font-size:13px;
+    }
+    th{
+      background:#0b3d73;
+      color:#fff;
+      text-align:left;
+      padding:13px 12px;
+      font-weight:600;
+    }
+    td{
+      padding:12px;
+      border-bottom:1px solid var(--line);
+      vertical-align:top;
+    }
+    tr:nth-child(even) td{background:#f8fbfd}
+    .sig{
+      color:#087b66;
+      font-weight:700;
+    }
+    .ns{
+      color:#7b8a97;
+    }
+
+    .meaning{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:14px;
+    }
+    .meaning .card{
+      padding:20px;
+    }
+    .meaning h4{
+      margin:0 0 8px;
+      color:var(--navy);
+      font-size:17px;
+    }
+    .meaning p{
+      margin:0;
+      font-size:14px;
+      color:#4c6579;
+    }
+    .icon{
+      width:44px;height:44px;
+      border-radius:13px;
+      display:grid;
+      place-items:center;
+      font-size:22px;
+      background:var(--ice);
+      margin-bottom:12px;
+    }
+
+    .flow{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:30px;
+      align-items:stretch;
+    }
+    .step{
+      position:relative;
+      padding:18px;
+      min-height:150px;
+    }
+    .step:not(:last-child)::after{
+      content:"→";
+      position:absolute;
+      right:-23px;
+      top:48%;
+      transform:translateY(-50%);
+      font-size:27px;
+      color:var(--sky);
+      font-weight:700;
+    }
+    .step-no{
+      width:30px;height:30px;
+      border-radius:50%;
+      display:grid;
+      place-items:center;
+      color:white;
+      background:var(--navy);
+      font-weight:700;
+      margin-bottom:10px;
+    }
+    .step h4{
+      margin:0 0 6px;
+      color:var(--navy);
+    }
+    .step p{
+      margin:0;
+      font-size:13px;
+      color:#526c80;
+    }
+
+    .note{
+      margin-top:22px;
+      border-left:5px solid var(--sky);
+      padding:16px 18px;
+      border-radius:0 14px 14px 0;
+      background:#eaf6fc;
+      color:#365469;
+      font-size:13px;
+    }
+
+    .footer{
+      margin-top:28px;
+      padding:20px 6px 0;
+      border-top:1px solid #cfe1ec;
+      display:flex;
+      justify-content:space-between;
+      gap:15px;
+      flex-wrap:wrap;
+      color:#718394;
+      font-size:12px;
+    }
+
+    @media(max-width:980px){
+      .kpis,.objective-grid,.meaning{grid-template-columns:repeat(2,1fr)}
+      .grid-2{grid-template-columns:1fr}
+      .flow{grid-template-columns:1fr 1fr}
+      .step:not(:last-child)::after{display:none}
+    }
+    @media(max-width:620px){
+      .page{width:94vw;margin-top:12px}
+      .hero{padding:24px 20px}
+      .hero-top{align-items:flex-start}
+      .logo-wrap{width:72px;height:72px;border-radius:17px}
+      .logo-wrap img{width:60px;height:60px}
+      .kpis,.objective-grid,.meaning,.flow{grid-template-columns:1fr}
+      .continuity-wrap{grid-template-columns:1fr}
+      .bar-row{grid-template-columns:130px 1fr 55px}
+      h1{font-size:28px}
+    }
+
+    @media print{
+      body{background:#fff}
+      .page{width:100%;margin:0}
+      .hero,.card,.result-highlight{box-shadow:none}
+      .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+
+    <!-- HEADER -->
+    <header class="hero">
+      <div class="hero-top">
+        <div class="logo-wrap">
+          <!-- วางไฟล์ตรามหาวิทยาลัยชื่อ psu-emblem.png ไว้โฟลเดอร์เดียวกับไฟล์ HTML -->
+          <img src="psu-emblem.png"
+               alt="ตรามหาวิทยาลัยสงขลานครินทร์"
+               onerror="this.style.display='none';document.getElementById('psuFallback').style.display='grid';">
+          <div id="psuFallback">ม.อ.</div>
+        </div>
+
+        <div>
+          <div class="eyebrow">PRINCE OF SONGKLA UNIVERSITY · PHUKET CAMPUS</div>
+          <h1>ข้อมูลเชิงบริหารเพื่อการติดตามนักศึกษาเชิงรุก</h1>
+          <p class="subtitle">
+            ความสัมพันธ์ของรูปแบบการชำระค่าธรรมเนียมการศึกษา
+            ลักษณะหลักสูตร และผลการเรียนกับความต่อเนื่องในการศึกษา
+          </p>
+        </div>
+      </div>
+
+      <div class="meta">
+        <span class="chip">ข้อมูลย้อนหลัง ปีการศึกษา 2564–2568</span>
+        <span class="chip">นักศึกษา 3,365 ราย</span>
+        <span class="chip">Institutional Secondary Data</span>
+        <span class="chip">Chi-square · Cramer's V · Logistic Regression</span>
+      </div>
+    </header>
+
+    <!-- KPI -->
+    <h2 class="section-title">ภาพรวมการศึกษา</h2>
+    <section class="kpis">
+      <div class="card kpi">
+        <div class="kpi-label">ประชากรที่ศึกษา</div>
+        <div class="kpi-value">3,365</div>
+        <div class="kpi-desc">นักศึกษาระดับปริญญาตรีที่เข้าเกณฑ์การศึกษา</div>
+      </div>
+
+      <div class="card kpi">
+        <div class="kpi-label">มีความต่อเนื่องในการศึกษา</div>
+        <div class="kpi-value">83.98%</div>
+        <div class="kpi-desc">2,825 จาก 3,364 รายที่ใช้วิเคราะห์ outcome</div>
+      </div>
+
+      <div class="card kpi">
+        <div class="kpi-label">กลุ่มไม่ต่อเนื่อง</div>
+        <div class="kpi-value">16.02%</div>
+        <div class="kpi-desc">539 ราย ตามนิยามเชิงบริหารของการศึกษา</div>
+      </div>
+
+      <div class="card kpi">
+        <div class="kpi-label">Baseline GPAX</div>
+        <div class="kpi-value">2.84</div>
+        <div class="kpi-desc">ค่าเฉลี่ยจาก 3,326 ราย · SD = 0.79</div>
+      </div>
+    </section>
+
+    <!-- VISUALS -->
+    <h2 class="section-title">ข้อมูลสำคัญที่เห็นจากฐานข้อมูล</h2>
+    <section class="grid-2">
+      <div class="card panel">
+        <h3>ความต่อเนื่องในการศึกษา</h3>
+        <div class="hint">ฐานวิเคราะห์ n = 3,364 หลังตัดกรณีเสียชีวิต 1 ราย</div>
+
+        <div class="continuity-wrap">
+          <div class="donut"></div>
+          <div>
+            <div class="legend-row">
+              <span class="dot" style="background:#28a9e2"></span>
+              <strong>ต่อเนื่อง 83.98%</strong>
+            </div>
+            <div class="legend-row">
+              <span class="dot" style="background:#dbeaf4"></span>
+              <span>ไม่ต่อเนื่อง 16.02%</span>
+            </div>
+            <p style="font-size:13px;color:#647b8d;margin-top:13px">
+              “กลุ่มต่อเนื่อง” รวมกำลังศึกษา รักษาสถานภาพ และสำเร็จการศึกษา
+              ตามนิยามที่ใช้ในงานวิจัย
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card panel">
+        <h3>รูปแบบด้านค่าธรรมเนียมระดับเหตุการณ์</h3>
+        <div class="hint">ฐานรวม 15,654 เหตุการณ์</div>
+
+        <div class="bars">
+          <div class="bar-row">
+            <div class="bar-name">NORMAL_ONTIME</div>
+            <div class="bar-track"><div class="bar-fill" style="width:89.09%"></div></div>
+            <div class="bar-val">89.09%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-name">DEFER_PAID_ONTIME</div>
+            <div class="bar-track"><div class="bar-fill" style="width:9.05%"></div></div>
+            <div class="bar-val">9.05%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-name">DEFER_PAID_LATE</div>
+            <div class="bar-track"><div class="bar-fill" style="width:1.41%"></div></div>
+            <div class="bar-val">1.41%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-name">NORMAL_LATE</div>
+            <div class="bar-track"><div class="bar-fill" style="width:.27%"></div></div>
+            <div class="bar-val">0.27%</div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-name">DEFER_CANCELLED</div>
+            <div class="bar-track"><div class="bar-fill" style="width:.18%"></div></div>
+            <div class="bar-val">0.18%</div>
+          </div>
+        </div>
+
+        <div class="note">
+          เมื่อพิจารณาเป็น “รายบุคคล” นักศึกษาร้อยละ <strong>22.29</strong>
+          เคยใช้สิทธิ์ผ่อนผันและชำระภายในกำหนดอย่างน้อยหนึ่งครั้ง
+          จึงไม่ควรตีความว่าการผ่อนผันเป็นเหตุการณ์ที่เกิดเฉพาะนักศึกษากลุ่มเล็กมาก
+        </div>
+      </div>
+    </section>
+
+    <!-- OBJECTIVES -->
+    <h2 class="section-title">ผลการวิจัยตอบวัตถุประสงค์อย่างไร</h2>
+    <section class="objective-grid">
+      <article class="card objective">
+        <div class="num">1</div>
+        <h3>อธิบายลักษณะและรูปแบบข้อมูล</h3>
+        <p>
+          นักศึกษาส่วนใหญ่ <strong>83.98%</strong> มีความต่อเนื่องในการศึกษา
+          และเหตุการณ์ด้านค่าธรรมเนียมส่วนใหญ่เป็นการดำเนินการภายในกำหนดปกติ
+          โดยไม่ใช้สิทธิ์ผ่อนผัน
+        </p>
+        <span class="mini-badge">Descriptive Results</span>
+      </article>
+
+      <article class="card objective">
+        <div class="num">2</div>
+        <h3>ตรวจความสัมพันธ์กับลักษณะหลักสูตร</h3>
+        <p>
+          ประเภทหลักสูตรไทย/นานาชาติ <strong>ไม่สัมพันธ์</strong> กับรูปแบบค่าธรรมเนียม
+          ส่วนกลุ่มสาขาวิชาสัมพันธ์กับการชำระหลังพ้นกำหนดผ่อนผันเพียงเล็กน้อย
+          <strong>(Cramer's V = .070)</strong>
+        </p>
+        <span class="mini-badge">Chi-square + Cramer's V</span>
+      </article>
+
+      <article class="card objective">
+        <div class="num">3</div>
+        <h3>วิเคราะห์ปัจจัยหลังปรับตัวแปรร่วม</h3>
+        <p>
+          หลังพิจารณากลุ่มสาขา ชั้นปี และ Baseline GPAX ร่วมกัน
+          รูปแบบค่าธรรมเนียมที่ยังสัมพันธ์กับความไม่ต่อเนื่องคือ
+          <strong>การชำระหลังพ้นกำหนดผ่อนผัน</strong>
+        </p>
+        <span class="mini-badge">Binary Logistic Regression</span>
+      </article>
+    </section>
+
+    <!-- MAIN FINDING -->
+    <h2 class="section-title">ข้อค้นพบหลักจาก Model B</h2>
+    <section class="result-highlight">
+      <h3>“การผ่อนผัน” ไม่ได้เป็นสัญญาณความเสี่ยงในตัวเอง</h3>
+      <p>
+        สิ่งที่ควรให้ความสนใจคือรูปแบบการดำเนินการหลังได้รับการผ่อนผัน
+        โดยเฉพาะกรณีที่ชำระภายหลังพ้นกำหนดผ่อนผัน
+        และควรพิจารณาร่วมกับข้อมูลทางวิชาการ
+      </p>
+
+      <div class="highlight-grid">
+        <div class="hi">
+          <div class="big">aOR 1.209</div>
+          <div class="small">DEFER_PAID_LATE ต่อ +10 จุดร้อยละ<br>95% CI 1.071–1.365 · p=.002</div>
+        </div>
+        <div class="hi">
+          <div class="big">aOR 0.167</div>
+          <div class="small">Baseline GPAX ต่อ +1 คะแนน<br>95% CI .142–.197 · p&lt;.001</div>
+        </div>
+        <div class="hi">
+          <div class="big">R² .107 → .431</div>
+          <div class="small">Nagelkerke pseudo-R² บนกลุ่มข้อมูลครบชุดเดียวกัน</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODEL TABLE -->
+    <h2 class="section-title">รายละเอียดตัวแปรด้านค่าธรรมเนียมในแบบจำลองหลัก</h2>
+    <section class="card panel table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ตัวแปร</th>
+            <th>Adjusted OR</th>
+            <th>95% CI</th>
+            <th>p-value</th>
+            <th>ความหมายอย่างง่าย</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>NORMAL_LATE +10 จุดร้อยละ</td>
+            <td>1.050</td>
+            <td>.739–1.492</td>
+            <td class="ns">.785</td>
+            <td>ไม่พบความสัมพันธ์อย่างมีนัยสำคัญ</td>
+          </tr>
+          <tr>
+            <td>DEFER_PAID_ONTIME +10 จุดร้อยละ</td>
+            <td>0.992</td>
+            <td>.932–1.056</td>
+            <td class="ns">.803</td>
+            <td>การผ่อนผันและชำระทันกำหนดไม่ใช่สัญญาณความเสี่ยงในแบบจำลองหลัก</td>
+          </tr>
+          <tr>
+            <td>DEFER_PAID_LATE +10 จุดร้อยละ</td>
+            <td>1.209</td>
+            <td>1.071–1.365</td>
+            <td class="sig">.002</td>
+            <td>สัมพันธ์กับ odds ของความไม่ต่อเนื่องที่สูงขึ้นประมาณ 20.9%</td>
+          </tr>
+          <tr>
+            <td>Baseline GPAX +1 คะแนน</td>
+            <td>0.167</td>
+            <td>.142–.197</td>
+            <td class="sig">&lt;.001</td>
+            <td>GPAX ที่สูงขึ้นสัมพันธ์กับ odds ของความไม่ต่อเนื่องที่ต่ำลงอย่างชัดเจน</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="note">
+        ค่า OR เป็น <strong>odds ratio</strong> ไม่ใช่ “ความน่าจะเป็น” โดยตรง
+        และผลทั้งหมดเป็นความสัมพันธ์จากข้อมูลย้อนหลัง ไม่ควรตีความว่าเป็นเหตุและผล
+      </div>
+    </section>
+
+    <!-- MEANING -->
+    <h2 class="section-title">ผลการวิจัยนี้หมายความว่าอย่างไร</h2>
+    <section class="meaning">
+      <article class="card">
+        <div class="icon">✓</div>
+        <h4>อย่าเหมารวมผู้ขอผ่อนผัน</h4>
+        <p>
+          การขอผ่อนผันและดำเนินการภายในกำหนดไม่สัมพันธ์กับความไม่ต่อเนื่อง
+          หลังปรับปัจจัยอื่น จึงไม่ควรใช้ “การขอผ่อนผัน” เพียงอย่างเดียวเป็นป้ายความเสี่ยง
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="icon">!</div>
+        <h4>ใช้ DEFER_PAID_LATE เป็น “จุดสังเกต”</h4>
+        <p>
+          กรณีชำระหลังพ้นกำหนดผ่อนผันควรกระตุ้นให้เจ้าหน้าที่ตรวจสอบข้อมูลอื่น
+          และติดต่อสอบถามบริบท ไม่ใช่สรุปว่านักศึกษามีปัญหาการเงินทันที
+        </p>
+      </article>
+
+      <article class="card">
+        <div class="icon">◎</div>
+        <h4>ต้องดูร่วมกับผลการเรียน</h4>
+        <p>
+          Baseline GPAX มีความสัมพันธ์กับ outcome อย่างชัดเจน
+          จึงควรบูรณาการข้อมูลผลการเรียนกับสถานภาพ การลงทะเบียน
+          และรูปแบบค่าธรรมเนียมในการติดตามนักศึกษา
+        </p>
+      </article>
+    </section>
+
+    <!-- PROACTIVE FLOW -->
+    <h2 class="section-title">แนวทางนำผลไปใช้ในการติดตามนักศึกษาเชิงรุก</h2>
+    <section class="flow">
+      <article class="card step">
+        <div class="step-no">1</div>
+        <h4>เชื่อมข้อมูล</h4>
+        <p>รวม GPAX สถานภาพ การลงทะเบียน และข้อมูลผ่อนผันในมุมมองเดียวกัน</p>
+      </article>
+
+      <article class="card step">
+        <div class="step-no">2</div>
+        <h4>ตรวจสัญญาณ</h4>
+        <p>เมื่อพบ DEFER_PAID_LATE ให้พิจารณาร่วมกับผลการเรียนและสถานภาพล่าสุด</p>
+      </article>
+
+      <article class="card step">
+        <div class="step-no">3</div>
+        <h4>เจ้าหน้าที่ทบทวน</h4>
+        <p>ตรวจข้อมูลและบริบทก่อนติดต่อ ไม่ใช้ระบบตัดสินนักศึกษารายบุคคลอัตโนมัติ</p>
+      </article>
+
+      <article class="card step">
+        <div class="step-no">4</div>
+        <h4>ติดต่อและช่วยเหลือ</h4>
+        <p>สอบถามความต้องการจริง ให้คำปรึกษา และส่งต่อหน่วยงานที่เกี่ยวข้องตามความเหมาะสม</p>
+      </article>
+    </section>
+
+    <div class="note" style="margin-top:28px">
+      <strong>ข้อควรระวังในการใช้ผล:</strong>
+      งานวิจัยนี้เป็น retrospective observational study จากข้อมูลเชิงบริหาร
+      จึงใช้เพื่ออธิบาย “ความสัมพันธ์” และสนับสนุนการติดตามเชิงรุก
+      ไม่ใช่เพื่อยืนยันสาเหตุ ไม่ใช้จัดอันดับคณะ/หลักสูตร
+      และไม่ใช้เป็นเกณฑ์อัตโนมัติในการตัดสินสิทธิของนักศึกษา
+    </div>
+
+    <footer class="footer">
+      <div>Prince of Songkla University, Phuket Campus</div>
+      <div>Research Summary Dashboard · Administrative Data for Proactive Student Monitoring</div>
+    </footer>
+
+  </main>
+</body>
+</html>
